@@ -41,15 +41,19 @@ st.markdown("""
         border: none;
     }
 
-    /* Glassmorphism Status Card - Compatible with Dark/Light Mode */
-    .status-card {
+    /* Target Streamlit's native container for the card look */
+    [data-testid="stVerticalBlockBorderWrapper"] {
         background: rgba(128, 128, 128, 0.05);
         backdrop-filter: blur(10px);
-        padding: 2rem;
+        padding: 1rem;
         border-radius: 24px;
         box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
         margin-bottom: 2rem;
+    }
+
+    [data-testid="stVerticalBlockBorderWrapper"] > div {
+        padding: 1rem;
     }
 
     /* JSON Output Styling */
@@ -133,91 +137,88 @@ st.markdown('<p class="header-subtitle">Extract structured data from palm oil do
 col1, col2 = st.columns([1, 1.2], gap="large")
 
 with col1:
-    st.markdown('<div class="status-card">', unsafe_allow_html=True)
-    st.subheader("📤 File Upload")
-    uploaded_files = st.file_uploader(
-        "Drop your documents here", 
-        type=["jpg", "jpeg", "png", "pdf", "xlsx", "csv"],
-        accept_multiple_files=True,
-        help="Select multiple files to process them simultaneously."
-    )
-    
-    if uploaded_files:
-        st.markdown(f"**Selected Files ({len(uploaded_files)})**")
-        for file in uploaded_files:
-            with st.expander(f"📄 {file.name}"):
-                st.write(f"Size: {file.size / 1024:.2f} KB")
-                st.write(f"Type: {file.type}")
-            
-    process_btn = st.button("Run")
-    st.markdown('</div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.subheader("📤 File Upload")
+        uploaded_files = st.file_uploader(
+            "Drop your documents here", 
+            type=["jpg", "jpeg", "png", "pdf", "xlsx", "csv"],
+            accept_multiple_files=True,
+            help="Select multiple files to process them simultaneously."
+        )
+        
+        if uploaded_files:
+            st.markdown(f"**Selected Files ({len(uploaded_files)})**")
+            for file in uploaded_files:
+                with st.expander(f"📄 {file.name}"):
+                    st.write(f"Size: {file.size / 1024:.2f} KB")
+                    st.write(f"Type: {file.type}")
+                
+        process_btn = st.button("Run")
 
 with col2:
-    st.markdown('<div class="status-card">', unsafe_allow_html=True)
-    st.subheader("🔍 Extraction Result")
-    
-    if process_btn:
-        if not uploaded_files:
-            st.warning("Please upload documents before processing.")
-        else:
-            progress_bar = st.progress(0)
-            status_text = st.empty()
-            
-            try:
-                status_text.text("Preparing files...")
-                progress_bar.progress(20)
+    with st.container(border=True):
+        st.subheader("🔍 Extraction Result")
+        
+        if process_btn:
+            if not uploaded_files:
+                st.warning("Please upload documents before processing.")
+            else:
+                progress_bar = st.progress(0)
+                status_text = st.empty()
                 
-                # Prepare the files for multipart form-data
-                files_to_send = []
-                for uploaded_file in uploaded_files:
-                    files_to_send.append(
-                        ("files", (uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type))
-                    )
-                
-                headers = {
-                    "Authorization": AUTH_TOKEN
-                }
-                
-                status_text.text("Connecting to SawitPRO AI Server...")
-                progress_bar.progress(50)
-                
-                start_time = time.time()
-                response = requests.post(
-                    PARSE_URL,
-                    headers=headers,
-                    files=files_to_send
-                )
-                end_time = time.time()
-                
-                progress_bar.progress(100)
-                
-                if response.status_code == 200:
-                    status_text.text(f"Success! Processed in {end_time - start_time:.2f}s")
-                    result_json = response.json()
+                try:
+                    status_text.text("Preparing files...")
+                    progress_bar.progress(20)
                     
-                    st.success("Data successfully extracted!")
-                    st.json(result_json)
+                    # Prepare the files for multipart form-data
+                    files_to_send = []
+                    for uploaded_file in uploaded_files:
+                        files_to_send.append(
+                            ("files", (uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type))
+                        )
                     
-                    st.download_button(
-                        label="📥 Download JSON Results",
-                        data=json.dumps(result_json, indent=4),
-                        file_name="parsing_results.json",
-                        mime="application/json",
-                        use_container_width=True
+                    headers = {
+                        "Authorization": AUTH_TOKEN
+                    }
+                    
+                    status_text.text("Connecting to SawitPRO AI Server...")
+                    progress_bar.progress(50)
+                    
+                    start_time = time.time()
+                    response = requests.post(
+                        PARSE_URL,
+                        headers=headers,
+                        files=files_to_send
                     )
-                else:
-                    status_text.text("Error occurred.")
-                    st.error(f"API Error ({response.status_code})")
-                    with st.expander("Show Error Details"):
-                        st.write(response.text)
+                    end_time = time.time()
+                    
+                    progress_bar.progress(100)
+                    
+                    if response.status_code == 200:
+                        status_text.text(f"Success! Processed in {end_time - start_time:.2f}s")
+                        result_json = response.json()
                         
-            except Exception as e:
-                status_text.text("System Failure.")
-                st.error(f"Connection Error: {str(e)}")
-    else:
-        st.info("Uploaded documents will be analyzed here.")
-    
-    st.markdown('</div>', unsafe_allow_html=True)
+                        st.success("Data successfully extracted!")
+                        st.json(result_json)
+                        
+                        st.download_button(
+                            label="📥 Download JSON Results",
+                            data=json.dumps(result_json, indent=4),
+                            file_name="parsing_results.json",
+                            mime="application/json",
+                            use_container_width=True
+                        )
+                    else:
+                        status_text.text("Error occurred.")
+                        st.error(f"API Error ({response.status_code})")
+                        with st.expander("Show Error Details"):
+                            st.write(response.text)
+                            
+                except Exception as e:
+                    status_text.text("System Failure.")
+                    st.error(f"Connection Error: {str(e)}")
+        else:
+            st.info("Uploaded documents will be analyzed here.")
 
 # Footer Design
 st.markdown("<br><br>", unsafe_allow_html=True)
