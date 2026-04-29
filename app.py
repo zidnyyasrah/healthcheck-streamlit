@@ -20,10 +20,6 @@ st.markdown("""
         font-family: 'Outfit', sans-serif;
     }
 
-    .main {
-        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    }
-
     /* Modern Button Styling */
     div.stButton > button:first-child {
         background: linear-gradient(90deg, #2E7D32 0%, #43A047 100%);
@@ -45,13 +41,14 @@ st.markdown("""
         border: none;
     }
 
-    /* Status Card */
+    /* Glassmorphism Status Card - Compatible with Dark/Light Mode */
     .status-card {
-        background: white;
+        background: rgba(128, 128, 128, 0.05);
+        backdrop-filter: blur(10px);
         padding: 2rem;
         border-radius: 24px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         margin-bottom: 2rem;
     }
 
@@ -68,7 +65,7 @@ st.markdown("""
 
     /* Header Styling */
     .header-title {
-        background: linear-gradient(90deg, #1B5E20, #43A047);
+        background: linear-gradient(90deg, #2E7D32, #66BB6A);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         font-weight: 800;
@@ -77,16 +74,15 @@ st.markdown("""
     }
     
     .header-subtitle {
-        color: #555;
         font-weight: 400;
         font-size: 1.2rem;
         margin-bottom: 2rem;
+        opacity: 0.8;
     }
 
     /* Sidebar Styling */
     [data-testid="stSidebar"] {
-        background-color: #f8f9fa;
-        border-right: 1px solid #eee;
+        border-right: 1px solid rgba(128, 128, 128, 0.1);
     }
 </style>
 """, unsafe_allow_html=True)
@@ -109,7 +105,7 @@ def check_health():
 with st.sidebar:
     st.markdown("<br>", unsafe_allow_html=True)
     # Using a placeholder image or SawitPRO logo if available
-    st.markdown("### 🌱 SawitPRO OCR")
+    st.markdown("### document parser API test")
     st.markdown("---")
     
     st.subheader("📡 System Status")
@@ -153,7 +149,7 @@ with col1:
                 st.write(f"Size: {file.size / 1024:.2f} KB")
                 st.write(f"Type: {file.type}")
             
-    process_btn = st.button("🚀 Run AI Analysis")
+    process_btn = st.button("Run")
     st.markdown('</div>', unsafe_allow_html=True)
 
 with col2:
@@ -226,7 +222,7 @@ with col2:
 # Footer Design
 st.markdown("<br><br>", unsafe_allow_html=True)
 st.markdown("""
-<div style='text-align: center; color: #888; border-top: 1px solid #eee; padding-top: 20px;'>
+<div style='text-align: center; opacity: 0.6; border-top: 1px solid rgba(128, 128, 128, 0.2); padding-top: 20px;'>
     <small>© 2024 SawitPRO AI Division | Advanced Document Intelligence</small>
 </div>
 """, unsafe_allow_html=True)
